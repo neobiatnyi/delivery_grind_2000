@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRIND OS 2000 // DELIVERY RPG</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jura:wght@600;700&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0D0E15;
+      --bg-panel: rgba(20, 23, 36, 0.88);
+      --bg-panel-solid: #141724;
+      --lime: #CCFF00;
+      --blue: #0066FF;
+      --cyan: #00F0FF;
+      --orange: #FF5500;
+      --red: #FF2A55;
+      --yellow: #FFD600;
+      --green: #00E676;
+      --silver: #C0C0C0;
+      --silver-dark: #5A5F73;
+      --chrome-grad: linear-gradient(135deg, #E8ECF2 0%, #8E95A8 45%, #D8DCE6 55%, #5C6275 100%);
+      --bevel-light: rgba(255, 255, 255, 0.25);
+      --bevel-dark: rgba(0, 0, 0, 0.65);
+      --font-head: 'Press Start 2P', monospace;
+      --font-ui: 'Jura', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+      --accent: var(--lime);
+    }
+
+    body.overdrive {
+      --accent: var(--orange);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #F0F4FF;
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 102, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(204, 255, 0, 0.12), transparent 45%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    /* CRT Scanlines overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    body.overdrive {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 85, 0, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(255, 214, 0, 0.15), transparent 45%),
+        linear-gradient(rgba(255,85,0,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,85,0,0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .app-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 10px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Y2K Clipped Panel */
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--silver-dark);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-light),
+        inset -1px -1px 0 var(--bevel-dark),
+        0 6px 18px rgba(0, 0, 0, 0.55);
+      clip-path: polygon(
+        10px 0%, 100% 0%, 100% calc(100% - 10px),
+        calc(100% - 10px) 100%, 0% 100%, 0% 10px
+      );
+      padding: 12px;
+      backdrop-filter: blur(6px);
+      position: relative;
+    }
+
+    .panel.overdrive-glow {
+      border-color: var(--orange);
+      box-shadow:
+        inset 0 0 14px rgba(255, 85, 0, 0.25),
+        0 0 18px rgba(255, 85, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(192, 192, 192, 0.35);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-family: var(--font-head);
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      color: var(--silver);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      background: var(--blue);
+      color: #fff;
+      border: 1px solid #66A3FF;
+      font-weight: bold;
+    }
+
+    .badge.overdrive-badge {
+      background: var(--orange);
+      border-color: #FFD600;
+      color: #000;
+      animation: blink 0.7s infinite alternate;
+    }
+
+    @keyframes blink {
+      from { opacity: 1; }
+      to { opacity: 0.45; }
+    }
+
+    /* 3D Retro Tactile Buttons */
+    .btn {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(180deg, #353B52 0%, #1F2333 100%);
+      border: 2px solid #7E87A3;
+      border-bottom-color: #10121A;
+      border-right-color: #10121A;
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.28),
+        0 3px 0 #090A0F;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: transform 0.06s, box-shadow 0.06s, filter 0.06s;
+      clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8), 0 0 0 #090A0F;
+      filter: brightness(1.15);
+    }
+
+    .btn-lime {
+      background: linear-gradient(180deg, #D9FF33 0%, #99CC00 100%);
+      color: #0B0D12;
+      border-color: #EEFF99;
+      border-bottom-color: #4D6600;
+      border-right-color: #4D6600;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.6), 0 3px 0 #334400;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #2980FF 0%, #0047B3 100%);
+      border-color: #80B3FF;
+      border-bottom-color: #002966;
+      border-right-color: #002966;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35), 0 3px 0 #001A40;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #FF4D73 0%, #B3002D 100%);
+      border-color: #FF99AF;
+      border-bottom-color: #66001A;
+      border-right-color: #66001A;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.35), 0 3px 0 #33000D;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #FF7733 0%, #CC3300 100%);
+      border-color: #FFB380;
+      border-bottom-color: #661A00;
+      border-right-color: #661A00;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.4), 0 3px 0 #330D00;
+    }
+
+    .btn-sm {
+      font-size: 11px;
+      padding: 6px 8px;
+    }
+
+    /* Top Console Status Bar */
+    .console-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      font-family: var(--font-head);
+      font-size: 11px;
+      background: var(--chrome-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 6px rgba(0, 102, 255, 0.35);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #08090E;
+      border: 1px solid var(--silver-dark);
+      padding: 3px 8px;
+    }
+
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #444;
+    }
+
+    .led.on {
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+      animation: blink 1s infinite alternate;
+    }
+
+    .led.off {
+      background: var(--red);
+      box-shadow: 0 0 6px var(--red);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .lcd-box {
+      background: #090C12;
+      border: 1px solid #3A4259;
+      padding: 6px;
+      text-align: center;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+    }
+
+    .lcd-label {
+      font-size: 10px;
+      color: var(--silver);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .lcd-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* Segmented Progress Bar (Winamp / Battery) */
+    .seg-bar {
+      display: flex;
+      gap: 3px;
+      height: 16px;
+      background: #07080D;
+      border: 1px solid var(--silver-dark);
+      padding: 2px;
+      margin: 6px 0;
+    }
+
+    .seg {
+      flex: 1;
+      background: #1C2030;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .seg.active {
+      background: var(--lime);
+      box-shadow: 0 0 6px var(--lime);
+    }
+
+    .seg.active-blue {
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+    }
+
+    .seg.active-over {
+      background: var(--orange);
+      box-shadow: 0 0 6px var(--orange);
+    }
+
+    .lvl-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Farm Section */
+    .farm-big {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .farm-amount {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(204,255,0,0.3);
+    }
+
+    body.overdrive .farm-amount {
+      text-shadow: 0 0 12px rgba(255,85,0,0.5);
+    }
+
+    .farm-goal {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--silver);
+    }
+
+    .quick-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .y2k-input, .y2k-textarea {
+      width: 100%;
+      background: #080A10;
+      border: 1px solid var(--silver-dark);
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 8px 10px;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+    }
+
+    .y2k-input:focus, .y2k-textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .stash-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(192,192,192,0.3);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--silver);
+    }
+
+    /* Car Spotter */
+    .car-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .car-btn {
+      flex-direction: column;
+      padding: 10px 4px;
+      gap: 4px;
+    }
+
+    .car-count {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: #fff;
+    }
+
+    /* Habits (Zhiza) */
+    .habit-card {
+      background: rgba(8, 10, 16, 0.7);
+      border: 1px solid #2E344A;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .habit-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .habit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .habit-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #E2E8FF;
+    }
+
+    .habit-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--cyan);
+    }
+
+    .quick-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .habits-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Mood Selector */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mood-btn {
+      flex-direction: column;
+      padding: 8px 2px;
+      font-size: 10px;
+      gap: 3px;
+    }
+
+    .mood-btn.selected {
+      background: linear-gradient(180deg, #0066FF 0%, #003D99 100%);
+      border-color: var(--lime);
+      box-shadow: 0 0 10px rgba(204,255,0,0.45);
+    }
+
+    .mood-face {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .mood-desc {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      text-align: center;
+      margin-bottom: 8px;
+      min-height: 14px;
+    }
+
+    /* Tabs */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(13, 14, 21, 0.96);
+      border-top: 2px solid var(--silver-dark);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 10px;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #0066FF 0%, #0040A0 100%);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Stats / Archive */
+    .period-filters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .period-btn.active {
+      background: var(--lime);
+      color: #000;
+      border-color: #fff;
+    }
+
+    .eq-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 110px;
+      background: #07090F;
+      border: 1px solid #2E344A;
+      padding: 10px 8px 6px;
+      margin: 8px 0;
+    }
+
+    .eq-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .eq-bar-wrap {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .eq-bar {
+      width: 80%;
+      background: repeating-linear-gradient(
+        0deg,
+        var(--lime) 0px,
+        var(--lime) 5px,
+        #07090F 5px,
+        #07090F 7px
+      );
+      min-height: 2px;
+      transition: height 0.3s;
+    }
+
+    .eq-bar.blue {
+      background: repeating-linear-gradient(
+        0deg,
+        var(--cyan) 0px,
+        var(--cyan) 5px,
+        #07090F 5px,
+        #07090F 7px
+      );
+    }
+
+    .eq-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--silver);
+    }
+
+    .archive-item {
+      background: #0A0C14;
+      border-left: 3px solid var(--blue);
+      padding: 8px;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .archive-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--lime);
+      margin-bottom: 4px;
+    }
+
+    .archive-meta {
+      color: var(--silver);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .archive-note {
+      color: #D8E2FF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 1. TOP CONSOLE STATUS BAR -->
+    <section class="panel" id="consolePanel">
+      <div class="console-top">
+        <div class="brand">GRIND OS 2000</div>
+        <div class="status-pill">
+          <span class="led off" id="shiftLed"></span>
+          <span id="shiftStatusText">OFFLINE</span>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="lcd-box">
+          <div class="lcd-label">ТАЙМЕР</div>
+          <div class="lcd-val" id="timerDisplay">00:00:00</div>
+        </div>
+        <div class="lcd-box">
+          <div class="lcd-label">РЕЙТ (zł/ч)</div>
+          <div class="lcd-val" id="rateDisplay">0.0</div>
+        </div>
+        <div class="lcd-box">
+          <div class="lcd-label">СЕГОДНЯ</div>
+          <div class="lcd-val" id="topEarnedDisplay">0 zł</div>
+        </div>
+      </div>
+
+      <div class="lvl-row">
+        <span id="rankText">LVL 1 // ROOKIE</span>
+        <span id="xpText">0 / 1000 zł</span>
+      </div>
+      <div class="seg-bar" id="xpBar"></div>
+
+      <div class="control-row">
+        <button class="btn btn-blue" id="toggleShiftBtn" onclick="toggleShift()">▶ СТАРТ СМЕНЫ</button>
+        <button class="btn btn-red" onclick="finishDayManual()">■ ЗАВЕРШИТЬ ДЕНЬ</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: GRIND -->
+    <div id="tabGrind" style="display:flex; flex-direction:column; gap:12px;">
+      <!-- 2. FARM / DELIVERY (PLN) -->
+      <section class="panel" id="farmPanel">
+        <div class="panel-header">
+          <div class="panel-title">💰 ФАРМ / ДОСТАВКА (PLN)</div>
+          <div class="badge" id="overdriveBadge">STD x1</div>
+        </div>
+
+        <div class="farm-big">
+          <div class="farm-amount"><span id="earnedVal">0</span> zł</div>
+          <div class="farm-goal">ЦЕЛЬ: <span id="goalVal">300</span> zł (<span id="goalPct">0</span>%)</div>
+        </div>
+        <div class="seg-bar" id="farmBar"></div>
+
+        <div class="quick-grid-4">
+          <button class="btn btn-lime" onclick="addMoney(15)">+15</button>
+          <button class="btn btn-lime" onclick="addMoney(20)">+20</button>
+          <button class="btn btn-lime" onclick="addMoney(30)">+30</button>
+          <button class="btn btn-lime" onclick="addMoney(50)">+50</button>
+        </div>
+
+        <div class="input-row">
+          <input type="number" id="customMoney" class="y2k-input" placeholder="Своя сумма (zł)" inputmode="decimal" />
+          <button class="btn btn-blue" style="white-space:nowrap;" onclick="addCustomMoney()">+ ЛУТ</button>
+          <button class="btn btn-sm" title="Изменить цель" onclick="changeGoal()">ЦЕЛЬ</button>
+        </div>
+
+        <div class="stash-row">
+          <span>STASH МЕСЯЦ: <strong style="color:var(--lime)" id="stashMonth">0 zł</strong></span>
+          <span>ВСЕГО: <strong style="color:var(--cyan)" id="stashAll">0 zł</strong></span>
+        </div>
+      </section>
+
+      <!-- 3. CAR SPOTTER -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🚗 CAR SPOTTER</div>
+          <span class="badge" style="background:#2A2E42; border-color:#5A617A;">ВСЕГО: <span id="carTotal">0</span></span>
+        </div>
+        <div class="car-grid">
+          <button class="btn car-btn" onclick="addCar('red')" style="border-color:var(--red);">
+            <svg width="36" height="20" viewBox="0 0 36 20">
+              <path d="M2 14 L5 8 L12 4 L25 4 L31 8 L34 14 L34 16 L2 16 Z" fill="#FF2A55"/>
+              <rect x="10" y="6" width="15" height="4" fill="#111"/>
+              <circle cx="9" cy="16" r="3.5" fill="#C0C0C0"/><circle cx="9" cy="16" r="1.5" fill="#111"/>
+              <circle cx="27" cy="16" r="3.5" fill="#C0C0C0"/><circle cx="27" cy="16" r="1.5" fill="#111"/>
+            </svg>
+            <span style="font-size:10px; color:#FF99AF;">RED</span>
+            <span class="car-count" id="carRed">0</span>
+          </button>
+
+          <button class="btn car-btn" onclick="addCar('yellow')" style="border-color:var(--yellow);">
+            <svg width="36" height="20" viewBox="0 0 36 20">
+              <path d="M2 14 L5 8 L12 4 L25 4 L31 8 L34 14 L34 16 L2 16 Z" fill="#FFD600"/>
+              <rect x="10" y="6" width="15" height="4" fill="#111"/>
+              <circle cx="9" cy="16" r="3.5" fill="#C0C0C0"/><circle cx="9" cy="16" r="1.5" fill="#111"/>
+              <circle cx="27" cy="16" r="3.5" fill="#C0C0C0"/><circle cx="27" cy="16" r="1.5" fill="#111"/>
+            </svg>
+            <span style="font-size:10px; color:#FFF099;">YELLOW</span>
+            <span class="car-count" id="carYellow">0</span>
+          </button>
+
+          <button class="btn car-btn" onclick="addCar('green')" style="border-color:var(--green);">
+            <svg width="36" height="20" viewBox="0 0 36 20">
+              <path d="M2 14 L5 8 L12 4 L25 4 L31 8 L34 14 L34 16 L2 16 Z" fill="#00E676"/>
+              <rect x="10" y="6" width="15" height="4" fill="#111"/>
+              <circle cx="9" cy="16" r="3.5" fill="#C0C0C0"/><circle cx="9" cy="16" r="1.5" fill="#111"/>
+              <circle cx="27" cy="16" r="3.5" fill="#C0C0C0"/><circle cx="27" cy="16" r="1.5" fill="#111"/>
+            </svg>
+            <span style="font-size:10px; color:#99FFCC;">GREEN</span>
+            <span class="car-count" id="carGreen">0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. ZHIZA (HABITS & ACTIVITY) -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">⚡ ЖИЗА // БЕЗ ШТРАФОВ</div>
+        </div>
+
+        <div class="habit-card">
+          <div class="habit-top">
+            <span class="habit-name">💪 КАЧ (Подходы)</span>
+            <span class="habit-val" id="valWorkout">0</span>
+          </div>
+          <div class="quick-grid-3">
+            <button class="btn btn-sm" onclick="addHabit('workout', 1)">+1</button>
+            <button class="btn btn-sm" onclick="addHabit('workout', 5)">+5</button>
+            <button class="btn btn-sm btn-blue" onclick="addHabit('workout', 10)">+10</button>
+          </div>
+        </div>
+
+        <div class="habits-2col">
+          <div class="habit-card" style="margin-bottom:0;">
+            <div class="habit-top">
+              <span class="habit-name">🧊 СНЮС</span>
+              <span class="habit-val" id="valSnus" style="color:var(--silver)">0</span>
+            </div>
+            <button class="btn btn-sm" style="width:100%;" onclick="addHabit('snus', 1)">+1 ПАКЕТИК</button>
+          </div>
+
+          <div class="habit-card" style="margin-bottom:0;">
+            <div class="habit-top">
+              <span class="habit-name">💨 ВЕЙП</span>
+              <span class="habit-val" id="valVape" style="color:var(--silver)">0</span>
+            </div>
+            <button class="btn btn-sm" style="width:100%;" onclick="addHabit('vape', 1)">+1 СЕССИЯ</button>
+          </div>
+        </div>
+
+        <div class="habit-card" style="margin-top:8px;">
+          <div class="habit-top" style="margin-bottom:0;">
+            <span class="habit-name">🍱 ТОПЛИВО (ЕДА)</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="habit-val" id="valFood" style="color:var(--lime)">0</span>
+              <button class="btn btn-sm btn-lime" onclick="addHabit('food', 1)">+1 ПРИЁМ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MOOD & LOG -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📟 ИТОГИ ДНЯ // МУД</div>
+        </div>
+        <div class="mood-grid">
+          <button class="btn mood-btn" id="mood1" onclick="setMood(1)"><span class="mood-face">X_X</span><span>1</span></button>
+          <button class="btn mood-btn" id="mood2" onclick="setMood(2)"><span class="mood-face">:-/</span><span>2</span></button>
+          <button class="btn mood-btn" id="mood3" onclick="setMood(3)"><span class="mood-face">:-|</span><span>3</span></button>
+          <button class="btn mood-btn" id="mood4" onclick="setMood(4)"><span class="mood-face">:-)</span><span>4</span></button>
+          <button class="btn mood-btn" id="mood5" onclick="setMood(5)"><span class="mood-face">^o^</span><span>5</span></button>
+        </div>
+        <div class="mood-desc" id="moodDesc">Выбери состояние системы (1–5)</div>
+        <textarea id="dayNote" class="y2k-textarea" rows="2" placeholder="Заметка в бортовой журнал: как прошла смена..." oninput="saveNote()"></textarea>
+      </section>
+
+      <!-- BACKUP QUICK BUTTON -->
+      <button class="btn" style="width:100%;" onclick="openBackupModal()">💾 EXPORT / IMPORT SAVE</button>
+    </div>
+
+    <!-- TAB 2: ARCHIVE / STATS -->
+    <div id="tabStats" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 СТАТИСТИКА И АРХИВ</div>
+        </div>
+        <div class="period-filters">
+          <button class="btn btn-sm period-btn active" onclick="setPeriod('week', this)">НЕДЕЛЯ</button>
+          <button class="btn btn-sm period-btn" onclick="setPeriod('month', this)">МЕСЯЦ</button>
+          <button class="btn btn-sm period-btn" onclick="setPeriod('year', this)">ГОД</button>
+          <button class="btn btn-sm period-btn" onclick="setPeriod('all', this)">ВСЁ</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="lcd-box">
+            <div class="lcd-label">ЛУТ</div>
+            <div class="lcd-val" id="stSum">0 zł</div>
+          </div>
+          <div class="lcd-box">
+            <div class="lcd-label">СР. РЕЙТ</div>
+            <div class="lcd-val" id="stRate">0.0</div>
+          </div>
+          <div class="lcd-box">
+            <div class="lcd-label">ДНЕЙ</div>
+            <div class="lcd-val" id="stDays">0</div>
+          </div>
+        </div>
+
+        <div class="lcd-label" style="margin-top:8px;">ЭКВАЛАЙЗЕР ЗАРАБОТКА (ПОСЛЕДНИЕ ДНИ)</div>
+        <div class="eq-chart" id="eqMoney"></div>
+
+        <div class="lcd-label" style="margin-top:10px;">АНАЛИТИКА МУДА (1–5) vs СРЕДНИЙ ЛУТ И РАСХОДНИКИ</div>
+        <div id="moodAnalytics" style="display:flex; flex-direction:column; gap:6px; margin-top:6px;"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🗂 БОРТОВОЙ ЖУРНАЛ (АРХИВ)</div>
+          <button class="btn btn-sm" onclick="openBackupModal()">BACKUP</button>
+        </div>
+        <div id="archiveList"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="btn tab-btn active" id="navGrind" onclick="switchTab('grind')">[ ГРИНД ]</button>
+    <button class="btn tab-btn" id="navStats" onclick="switchTab('stats')">[ АРХИВ / СТАТА ]</button>
+  </nav>
+
+  <!-- BACKUP MODAL -->
+  <div class="modal-bg hidden" id="backupModal">
+    <div class="panel modal-box">
+      <div class="panel-header">
+        <div class="panel-title">💾 EXPORT / IMPORT SAVE</div>
+        <button class="btn btn-sm btn-red" onclick="closeBackupModal()">X</button>
+      </div>
+      <div style="font-size:12px; color:var(--silver); margin-bottom:8px;">
+        Скопируй код в «Избранное» Telegram или вставь старый код для восстановления прогресса:
+      </div>
+      <textarea id="saveCodeBox" class="y2k-textarea" rows="5"></textarea>
+      <div class="control-row">
+        <button class="btn btn-lime" onclick="copySaveCode()">КОПИРОВАТЬ</button>
+        <button class="btn btn-blue" onclick="importSaveCode()">ЗАГРУЗИТЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== TELEGRAM SDK & HAPTICS ======
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    function haptic(type = 'light') {
+      try {
+        if (tg && tg.HapticFeedback) {
+          if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+          else tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    // ====== WEB AUDIO 8-BIT CHIPTUNE SYNTH ======
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, dur = 0.08, type = 'square', vol = 0.06, delay = 0) {
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    function sfxClick() { playTone(520, 0.04, 'square', 0.04); }
+    function sfxCoin() {
+      playTone(988, 0.07, 'square', 0.05, 0);
+      playTone(1319, 0.14, 'square', 0.05, 0.06);
+    }
+    function sfxLevelUp() {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.1, 'square', 0.06, i * 0.07));
+    }
+    function sfxOverdrive() {
+      [440, 554, 659, 880, 1108].forEach((f, i) => playTone(f, 0.09, 'sawtooth', 0.06, i * 0.05));
+    }
+
+    // ====== CONSTANTS & RANKS ======
+    const RANKS = [
+      { lvl: 1, name: 'ROOKIE', min: 0, max: 1000 },
+      { lvl: 2, name: 'COURIER', min: 1000, max: 2500 },
+      { lvl: 3, name: 'RUNNER', min: 2500, max: 4500 },
+      { lvl: 4, name: 'TURBO', min: 4500, max: 7000 },
+      { lvl: 5, name: 'CYBER ACE', min: 7000, max: 10000 },
+      { lvl: 6, name: 'LEGEND', min: 10000, max: 15000 }
+    ];
+    const MOOD_LABELS = {
+      1: '1 — Система сбоит',
+      2: '2 — Низкий заряд',
+      3: '3 — Рабочий режим',
+      4: '4 — Хороший коннект',
+      5: '5 — Полный поток'
+    };
+
+    // Logical game day resets at 04:00 local time
+    function getLogicalDate(d = new Date()) {
+      const shifted = new Date(d.getTime() - 4 * 60 * 60 * 1000);
+      return shifted.toISOString().slice(0, 10); // YYYY-MM-DD
+    }
+
+    function createEmptyDay(dateStr) {
+      return {
+        date: dateStr,
+        earned: 0,
+        sec: 0,
+        cars: { r: 0, y: 0, g: 0 },
+        workout: 0,
+        snus: 0,
+        vape: 0,
+        food: 0,
+        mood: 0,
+        note: ''
+      };
+    }
+
+    // ====== STATE & LOCALSTORAGE ======
+    const STORE_KEY = 'grind_os_2000_v1';
+    let state = loadState();
+    let timerInterval = null;
+    let currentPeriod = 'week';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        goal: 300,
+        shiftOn: false,
+        shiftStart: 0,
+        today: createEmptyDay(getLogicalDate()),
+        history: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Auto-reset at 04:00 AM if date rolled over
+    function checkDayRollover() {
+      const nowLogical = getLogicalDate();
+      if (state.today.date !== nowLogical) {
+        if (state.shiftOn) {
+          state.today.sec += Math.floor((Date.now() - state.shiftStart) / 1000);
+          state.shiftOn = false;
+          state.shiftStart = 0;
+        }
+        const t = state.today;
+        const hasData = t.earned > 0 || t.sec > 0 || t.workout > 0 || t.snus > 0 || t.vape > 0 || t.food > 0 || t.note.trim() !== '';
+        if (hasData) state.history.unshift(t);
+        state.today = createEmptyDay(nowLogical);
+        saveState();
+      }
+    }
+
+    // ====== SHIFT TIMER ======
+    function getElapsedSec() {
+      let s = state.today.sec;
+      if (state.shiftOn && state.shiftStart) {
+        s += Math.max(0, Math.floor((Date.now() - state.shiftStart) / 1000));
+      }
+      return s;
+    }
+
+    function fmtTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function toggleShift() {
+      checkDayRollover();
+      haptic('medium');
+      if (state.shiftOn) {
+        state.today.sec += Math.max(0, Math.floor((Date.now() - state.shiftStart) / 1000));
+        state.shiftOn = false;
+        state.shiftStart = 0;
+        playTone(300, 0.12, 'square', 0.05);
+      } else {
+        state.shiftOn = true;
+        state.shiftStart = Date.now();
+        playTone(660, 0.09, 'square', 0.05);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function finishDayManual() {
+      checkDayRollover();
+      if (!confirm('Сохранить текущий день в архив и начать новую смену?')) return;
+      haptic('success');
+      sfxLevelUp();
+      if (state.shiftOn) {
+        state.today.sec += Math.max(0, Math.floor((Date.now() - state.shiftStart) / 1000));
+        state.shiftOn = false;
+        state.shiftStart = 0;
+      }
+      state.history.unshift({ ...state.today });
+      state.today = createEmptyDay(getLogicalDate());
+      saveState();
+      renderAll();
+    }
+
+    // ====== ACTIONS ======
+    function getMonthEarned() {
+      const ym = getLogicalDate().slice(0, 7); // YYYY-MM
+      let total = state.today.date.startsWith(ym) ? state.today.earned : 0;
+      for (const d of state.history) {
+        if (d.date.startsWith(ym)) total += (d.earned || 0);
+      }
+      return total;
+    }
+
+    function getAllEarned() {
+      let total = state.today.earned;
+      for (const d of state.history) total += (d.earned || 0);
+      return total;
+    }
+
+    function addMoney(amount) {
+      checkDayRollover();
+      if (!amount || amount <= 0) return;
+      const wasOver = state.today.earned >= state.goal;
+      state.today.earned = Math.round((state.today.earned + amount) * 100) / 100;
+      const isOver = state.today.earned >= state.goal;
+      haptic(isOver && !wasOver ? 'success' : 'light');
+      if (isOver && !wasOver) sfxOverdrive();
+      else sfxCoin();
+      saveState();
+      renderAll();
+    }
+
+    function addCustomMoney() {
+      const inp = document.getElementById('customMoney');
+      const val = parseFloat(inp.value);
+      if (!isNaN(val) && val > 0) {
+        addMoney(val);
+        inp.value = '';
+      }
+    }
+
+    function changeGoal() {
+      const val = prompt('Новая цель дня (zł):', state.goal);
+      const num = parseFloat(val);
+      if (!isNaN(num) && num > 0) {
+        state.goal = Math.round(num);
+        sfxClick();
+        saveState();
+        renderAll();
+      }
+    }
+
+    function addCar(color) {
+      checkDayRollover();
+      const key = color === 'red' ? 'r' : color === 'yellow' ? 'y' : 'g';
+      state.today.cars[key]++;
+      haptic('light');
+      playTone(color === 'red' ? 740 : color === 'yellow' ? 620 : 520, 0.05, 'triangle', 0.06);
+      saveState();
+      renderAll();
+    }
+
+    function addHabit(key, val) {
+      checkDayRollover();
+      state.today[key] = (state.today[key] || 0) + val;
+      haptic('light');
+      sfxClick();
+      saveState();
+      renderAll();
+    }
+
+    function setMood(m) {
+      checkDayRollover();
+      state.today.mood = m;
+      haptic('light');
+      playTone(300 + m * 110, 0.08, 'square', 0.05);
+      saveState();
+      renderAll();
+    }
+
+    function saveNote() {
+      state.today.note = document.getElementById('dayNote').value;
+      saveState();
+    }
+
+    // ====== RENDER ======
+    function renderSegments(containerId, count, activeCount, modeClass = 'active') {
+      const el = document.getElementById(containerId);
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        html += `<div class="seg ${i < activeCount ? modeClass : ''}"></div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderAll() {
+      const sec = getElapsedSec();
+      const hrs = sec / 3600;
+      const rate = hrs > 0.01 ? (state.today.earned / hrs) : 0;
+
+      // Top Console
+      document.getElementById('timerDisplay').textContent = fmtTime(sec);
+      document.getElementById('rateDisplay').textContent = rate.toFixed(1);
+      document.getElementById('topEarnedDisplay').textContent = `${state.today.earned} zł`;
+
+      const led = document.getElementById('shiftLed');
+      const stTxt = document.getElementById('shiftStatusText');
+      const tBtn = document.getElementById('toggleShiftBtn');
+      if (state.shiftOn) {
+        led.className = 'led on';
+        stTxt.textContent = 'ONLINE';
+        tBtn.textContent = '❚❚ ПАУЗА';
+        tBtn.className = 'btn btn-orange';
+      } else {
+        led.className = 'led off';
+        stTxt.textContent = 'OFFLINE';
+        tBtn.textContent = '▶ СТАРТ СМЕНЫ';
+        tBtn.className = 'btn btn-blue';
+      }
+
+      // Monthly Rank / Level
+      const mEarned = getMonthEarned();
+      let rank = RANKS[0];
+      for (const r of RANKS) {
+        if (mEarned >= r.min) rank = r;
+      }
+      const rankPct = Math.min(1, (mEarned - rank.min) / Math.max(1, rank.max - rank.min));
+      document.getElementById('rankText').textContent = `LVL ${rank.lvl} // ${rank.name}`;
+      document.getElementById('xpText').textContent = `${mEarned} / ${rank.max} zł`;
+      renderSegments('xpBar', 16, Math.round(rankPct * 16), 'active-blue');
+
+      // Farm Panel & Overdrive
+      const pct = Math.round((state.today.earned / Math.max(1, state.goal)) * 100);
+      const isOver = state.today.earned > state.goal;
+      document.body.classList.toggle('overdrive', isOver);
+      document.getElementById('farmPanel').classList.toggle('overdrive-glow', isOver);
+      const badge = document.getElementById('overdriveBadge');
+      if (isOver) {
+        badge.textContent = 'x2 OVERDRIVE';
+        badge.className = 'badge overdrive-badge';
+      } else {
+        badge.textContent = 'STD x1';
+        badge.className = 'badge';
+      }
+      document.getElementById('earnedVal').textContent = state.today.earned;
+      document.getElementById('goalVal').textContent = state.goal;
+      document.getElementById('goalPct').textContent = pct;
+      renderSegments('farmBar', 16, Math.min(16, Math.round((pct / 100) * 16)), isOver ? 'active-over' : 'active');
+
+      document.getElementById('stashMonth').textContent = `${mEarned} zł`;
+      document.getElementById('stashAll').textContent = `${getAllEarned()} zł`;
+
+      // Cars
+      const c = state.today.cars;
+      document.getElementById('carRed').textContent = c.r;
+      document.getElementById('carYellow').textContent = c.y;
+      document.getElementById('carGreen').textContent = c.g;
+      document.getElementById('carTotal').textContent = c.r + c.y + c.g;
+
+      // Habits
+      document.getElementById('valWorkout').textContent = state.today.workout;
+      document.getElementById('valSnus').textContent = state.today.snus;
+      document.getElementById('valVape').textContent = state.today.vape;
+      document.getElementById('valFood').textContent = state.today.food;
+
+      // Mood & Note
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`mood${i}`).classList.toggle('selected', state.today.mood === i);
+      }
+      document.getElementById('moodDesc').textContent = state.today.mood ? MOOD_LABELS[state.today.mood] : 'Выбери состояние системы (1–5)';
+      const noteEl = document.getElementById('dayNote');
+      if (document.activeElement !== noteEl) noteEl.value = state.today.note || '';
+    }
+
+    // ====== TABS & STATS ======
+    function switchTab(tab) {
+      haptic('light');
+      sfxClick();
+      const isGrind = tab === 'grind';
+      document.getElementById('tabGrind').classList.toggle('hidden', !isGrind);
+      document.getElementById('tabStats').classList.toggle('hidden', isGrind);
+      document.getElementById('navGrind').classList.toggle('active', isGrind);
+      document.getElementById('navStats').classList.toggle('active', !isGrind);
+      if (!isGrind) renderStats();
+    }
+
+    function setPeriod(p, btn) {
+      currentPeriod = p;
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sfxClick();
+      renderStats();
+    }
+
+    function renderStats() {
+      const all = [state.today, ...state.history];
+      const now = new Date();
+      const filtered = all.filter(d => {
+        if (currentPeriod === 'all') return true;
+        const dt = new Date(d.date + 'T12:00:00');
+        const diffDays = (now - dt) / (1000 * 60 * 60 * 24);
+        if (currentPeriod === 'week') return diffDays <= 7;
+        if (currentPeriod === 'month') return diffDays <= 31;
+        if (currentPeriod === 'year') return diffDays <= 366;
+        return true;
+      });
+
+      const sumEarned = filtered.reduce((a, b) => a + (b.earned || 0), 0);
+      const sumSec = filtered.reduce((a, b) => a + (b.sec || 0), 0);
+      const avgRate = sumSec > 60 ? (sumEarned / (sumSec / 3600)) : 0;
+
+      document.getElementById('stSum').textContent = `${Math.round(sumEarned)} zł`;
+      document.getElementById('stRate').textContent = avgRate.toFixed(1);
+      document.getElementById('stDays').textContent = filtered.length;
+
+      // Equalizer Chart (last 7 items in filtered)
+      const chartDays = filtered.slice(0, 7).reverse();
+      const maxE = Math.max(100, ...chartDays.map(d => d.earned || 0));
+      document.getElementById('eqMoney').innerHTML = chartDays.map(d => {
+        const h = Math.round(((d.earned || 0) / maxE) * 100);
+        const label = d.date.slice(5);
+        return `
+          <div class="eq-col">
+            <div class="eq-bar-wrap"><div class="eq-bar" style="height:${h}%"></div></div>
+            <div class="eq-lbl">${label}</div>
+          </div>`;
+      }).join('') || '<div style="color:var(--silver);font-size:12px;margin:auto;">НЕТ ДАННЫХ</div>';
+
+      // Mood Analytics
+      let moodHtml = '';
+      for (let m = 5; m >= 1; m--) {
+        const rows = filtered.filter(d => d.mood === m);
+        if (!rows.length) continue;
+        const avg = (fn) => (rows.reduce((s, r) => s + fn(r), 0) / rows.length).toFixed(1);
+        moodHtml += `
+          <div class="lcd-box" style="display:flex; justify-content:space-between; align-items:center; text-align:left; font-family:var(--font-mono); font-size:11px;">
+            <span style="color:var(--lime);">МУД ${m} (${rows.length}д)</span>
+            <span>💰${avg(r => r.earned || 0)} | 🧊${avg(r => r.snus || 0)} | 💨${avg(r => r.vape || 0)} | 🍱${avg(r => r.food || 0)}</span>
+          </div>`;
+      }
+      document.getElementById('moodAnalytics').innerHTML = moodHtml || '<div style="color:var(--silver);font-size:12px;">Отмечай настроение (1–5), чтобы увидеть связь с привычками.</div>';
+
+      // Archive list
+      document.getElementById('archiveList').innerHTML = filtered.map(d => `
+        <div class="archive-item">
+          <div class="archive-head">
+            <span>${d.date}</span>
+            <span>${d.earned} zł • ${fmtTime(d.sec || 0)}</span>
+          </div>
+          <div class="archive-meta">
+            МУД: ${d.mood || '-'}/5 | КАЧ: ${d.workout || 0} | СНЮС: ${d.snus || 0} | ВЕЙП: ${d.vape || 0} | ЕДА: ${d.food || 0} | CARS: ${(d.cars?.r||0)+(d.cars?.y||0)+(d.cars?.g||0)}
+          </div>
+          ${d.note ? `<div class="archive-note">«${d.note.replace(/</g,'<')}»</div>` : ''}
+        </div>`).join('') || '<div style="color:var(--silver);font-size:12px;">Архив пуст.</div>';
+    }
+
+    // ====== EXPORT / IMPORT SAVE ======
+    function openBackupModal() {
+      sfxClick();
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      document.getElementById('saveCodeBox').value = encoded;
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+    function closeBackupModal() {
+      sfxClick();
+      document.getElementById('backupModal').classList.add('hidden');
+    }
+    function copySaveCode() {
+      const box = document.getElementById('saveCodeBox');
+      box.select();
+      navigator.clipboard?.writeText(box.value);
+      haptic('success');
+      sfxCoin();
+      alert('Код сохранения скопирован!');
+    }
+    function importSaveCode() {
+      const raw = document.getElementById('saveCodeBox').value.trim();
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (parsed && parsed.today && Array.isArray(parsed.history)) {
+          state = parsed;
+          saveState();
+          renderAll();
+          closeBackupModal();
+          haptic('success');
+          sfxLevelUp();
+          alert('Прогресс успешно восстановлен!');
+        } else {
+          alert('Неверный формат кода сохранения.');
+        }
+      } catch (e) {
+        alert('Ошибка чтения кода. Проверь, что скопировал его полностью.');
+      }
+    }
+
+    // ====== INIT ======
+    checkDayRollover();
+    renderAll();
+    timerInterval = setInterval(() => {
+      checkDayRollover();
+      if (state.shiftOn) renderAll();
+    }, 1000);
+  </script>
+</body>
+</html>
